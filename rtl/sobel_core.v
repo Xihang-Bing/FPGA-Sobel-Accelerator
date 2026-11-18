@@ -1,0 +1,80 @@
+module sobel_core(
+    input clk,
+    input rst_n,
+    input window_valid,
+    input [2:0] x_in,
+    input [2:0] y_in,
+
+    input [7:0] p00, p01, p02,
+    input [7:0] p10, p11, p12,
+    input [7:0] p20, p21, p22,
+
+    output reg [7:0] sobel_out,
+    output reg valid_out,
+    output reg [2:0] x_out,
+    output reg [2:0] y_out
+);
+
+reg [9:0] Gx_pos;
+reg [9:0] Gx_neg;
+reg [9:0] Gy_pos;
+reg [9:0] Gy_neg;
+
+reg [10:0] Gx_abs;
+reg [10:0] Gy_abs;
+ 
+reg signed [10:0] Gx,Gy;
+reg [10:0] G;
+
+reg [7:0] sobel_comb;
+
+always @(*) begin
+    Gx_pos = {2'b00, p02} + {1'b0, p12, 1'b0} + {2'b00, p22};
+    Gx_neg = {2'b00, p00} + {1'b0, p10, 1'b0} + {2'b00, p20};
+    Gx = $signed({1'b0, Gx_pos}) - $signed({1'b0, Gx_neg});
+
+    Gy_pos = {2'b00, p20} + {1'b0, p21, 1'b0} + {2'b00, p22};
+    Gy_neg = {2'b00, p00} + {1'b0, p01, 1'b0} + {2'b00, p02};
+    Gy = $signed({1'b0, Gy_pos}) - $signed({1'b0, Gy_neg});
+
+    if (Gx[10] == 1'b1) begin
+        Gx_abs = -Gx;
+    end
+    else begin
+        Gx_abs = Gx;
+    end
+
+    if (Gy[10] == 1'b1) begin
+        Gy_abs = -Gy;
+    end
+    else begin
+        Gy_abs = Gy;
+    end
+
+    G = Gx_abs + Gy_abs;
+    if (G > 8'd255) begin
+        sobel_comb = 8'd255;
+    end
+    else begin
+        sobel_comb = G[7:0];
+    end
+
+    end
+
+always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin
+        sobel_out <= 0;
+        valid_out <= 0;
+        x_out <= 0;
+        y_out <= 0;
+    end
+    else begin
+        valid_out <= window_valid; 
+        if (window_valid) begin
+            sobel_out <= sobel_comb;
+            x_out <= x_in;
+            y_out <= y_in;
+        end
+    end 
+end
+endmodule

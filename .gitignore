@@ -1,0 +1,64 @@
+# Quartus generated files
+db/
+incremental_db/
+output_files/
+*.qws
+*.rpt
+*.summary
+*.jdi
+*.sof
+*.pof
+*.rbf
+
+# ModelSim generated files
+transcript
+vsim.wlf
+*.wlf
+**/work/
+**/rtl_work/
+**/gate_work/
+
+# Python generated files
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# PyCharm
+.idea/
+*.iml
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Backup files
+*.bak
+backup/
+
+# Generated previews
+__Previews/
+
+
+# Backup files
+*.bak*
+backup/
+
+# Generated previews
+__Previews/
+
+# ModelSim generated files
+simulation/modelsim/rtl_work/
+simulation/modelsim/work/
+simulation/modelsim/_temp/
+
+simulation/modelsim/*.wlf
+simulation/modelsim/transcript
+simulation/modelsim/msim_transcript
+
+simulation/modelsim/*.vo
+simulation/modelsim/*.sdo
+simulation/modelsim/*.xrf
+simulation/modelsim/*.sft
+simulation/modelsim/*.cr.mti
+simulation/modelsim/modelsim.ini
