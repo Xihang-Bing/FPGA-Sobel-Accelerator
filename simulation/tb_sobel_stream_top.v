@@ -20,12 +20,10 @@ reg [7:0] expected_sobel_out = 8'd72;
 reg [2:0] expected_x;
 reg [2:0] expected_y;
 
-reg [7:0] input_mem [0:95];
-
-reg [7:0] expected_sobel_mem [0:47];
-
-reg [2:0] expected_x_mem [0:47];
-reg [2:0] expected_y_mem [0:47];
+reg [7:0] input_mem [0:383];
+reg [7:0] expected_sobel_mem [0:191];
+reg [2:0] expected_x_mem [0:191];
+reg [2:0] expected_y_mem [0:191];
 
 integer x, y;
 
@@ -113,7 +111,7 @@ initial begin
     #20;
     rst_n = 1;
 
-    for (i = 0; i < 96; i = i + 1) begin
+    for (i = 0; i < 384; i = i + 1) begin
         send_raw_pixel(
             input_mem[i],
             (i % 48 == 0),
@@ -129,12 +127,12 @@ initial begin
     repeat (5) @(posedge clk);
     @(negedge clk); 
 
-    if (valid_count != 48) begin
+    if (valid_count != 192) begin
         $display("valid count error!");
         $display("valid count = %d",valid_count);
     end
 
-    if (input_count != 96) begin
+    if (input_count != 384) begin
         $display("input count error!");
         $display("input count = %d", input_count);
     end
@@ -173,7 +171,7 @@ always @(posedge clk) begin
 
         if (valid_out) begin
 
-            if (valid_count < 48) begin
+            if (valid_count < 192) begin
 
                 if (sobel_out !== expected_sobel_mem[valid_count] ||
                     x_out !== expected_x_mem[valid_count] ||

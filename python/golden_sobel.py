@@ -1,16 +1,63 @@
 import numpy as np
 import cv2
 
-frame0 = np.full((6, 8), 100, dtype=np.uint8)
+constant = np.full((6, 8), 100, dtype=np.uint8)
 
 rng = np.random.default_rng(2026)
-
-frame1 = rng.integers(
+random_img = rng.integers(
     0,
     256,
     size=(6, 8),
     dtype=np.uint8
 )
+
+vertical_step = np.zeros((6, 8), dtype=np.uint8)
+vertical_step[:, 4:] = 255
+
+horizontal_step = np.zeros((6, 8), dtype=np.uint8)
+horizontal_step[3:, :] = 255
+
+diagonal = np.zeros((6, 8), dtype=np.uint8)
+for y in range(6):
+    diagonal[y, 3 + y:] = 255
+
+reverse_vertical_step = np.zeros((6, 8), dtype=np.uint8)
+reverse_vertical_step[:, :4] = 255
+
+reverse_horizontal_step = np.zeros((6, 8), dtype=np.uint8)
+reverse_horizontal_step[:3, :] = 255
+
+checkerboard = np.zeros((6, 8), dtype=np.uint8)
+for y in range(6):
+    for x in range(8):
+        if y % 2 == 0:
+            if x % 2 == 1:
+                checkerboard[y, x] = 255
+        else:
+            if x % 2 == 0:
+                checkerboard[y, x] = 255
+
+frames = [
+    constant,
+    vertical_step,
+    horizontal_step,
+    diagonal,
+    random_img,
+    reverse_vertical_step,
+    reverse_horizontal_step,
+    checkerboard
+]
+
+frame_names = [
+    "constant",
+    "vertical_step",
+    "horizontal_step",
+    "diagonal",
+    "random",
+    "reverse_vertical_step",
+    "reverse_horizontal_step",
+    "checkerboard"
+]
 
 def sobel_golden(group):
     group_cal = group.astype(np.int32)
@@ -45,80 +92,85 @@ def sobel_golden(group):
 
     return results
 
-result0 = sobel_golden(frame0)
-result1 = sobel_golden(frame1)
+all_results = []
 
-input0 = frame0.flatten()
-input1 = frame1.flatten()
+for frame in frames:
+    result = sobel_golden(frame)
+    all_results.append(result)
 
-input_all = np.concatenate([input0, input1])
+print(len(frames))
+print(len(all_results))
 
+for result in all_results:
+    print(len(result))
+
+
+
+error = False
+
+for frame_name, frame, result in zip(frame_names, frames, all_results):
+    gx_cv = cv2.Sobel(frame, cv2.CV_16S, 1, 0, ksize=3)
+    gy_cv = cv2.Sobel(frame, cv2.CV_16S, 0, 1, ksize=3)
+
+    for x, y, Gx, Gy, sobel in result:
+        sobel_cv = min(
+            abs(int(gx_cv[y, x])) + abs(int(gy_cv[y, x])),
+            255
+        )
+        if (Gx != gx_cv[y, x]
+                or Gy != gy_cv[y, x]
+                or sobel != sobel_cv):
+            print(frame_name, x, y, "error")
+            error = True
+
+if not error:
+    print("All OK")
+
+input_all = []
+for frame in frames:
+    input = frame.flatten()
+    input_all.append(input)
+
+input_all = np.concatenate(input_all)
+
+print(input_all.shape)
 print(len(input_all))
 
-gx0_cv = cv2.Sobel(frame0, cv2.CV_16S, 1, 0, ksize=3)
-gy0_cv = cv2.Sobel(frame0, cv2.CV_16S, 0, 1, ksize=3)
+expected_sobel_all = []
+for result in all_results:
+    for x, y, Gx, Gy, sobel in result:
+        expected_sobel_all.append(sobel)
 
-gx1_cv = cv2.Sobel(frame1, cv2.CV_16S, 1, 0, ksize=3)
-gy1_cv = cv2.Sobel(frame1, cv2.CV_16S, 0, 1, ksize=3)
+expected_sobel_all = np.array(expected_sobel_all, dtype=np.uint8)
 
-error0 = False
+expected_x_all = []
+expected_y_all = []
 
-result0_list = []
-result1_list = []
-
-for x, y, Gx, Gy, sobel in result0:
-    result0_list.append(sobel)
-    if gx0_cv[y, x]!= Gx or gy0_cv[y, x] != Gy:
-        error0 = True
-
-if not error0:
-    print("frame0 check passed")
-
-error1 = False
-
-for x, y, Gx, Gy, sobel in result1:
-    result1_list.append(sobel)
-    if gx1_cv[y, x] != Gx or gy1_cv[y, x] != Gy:
-        error1 = True
-
-if not error1:
-    print("frame1 check passed")
-
-expected_x_all = np.array(
-    [item[0] for item in result0 + result1],
-    dtype=np.uint8
-)
-
-expected_y_all = np.array(
-    [item[1] for item in result0 + result1],
-    dtype=np.uint8
-)
-
-print(len(expected_x_all))
-print(len(expected_y_all))
-
-print(expected_x_all[:6])
-print(expected_y_all[:6])
-
-print(expected_x_all[24:30])
-print(expected_y_all[24:30])
-
-expected_all = np.concatenate([result0_list, result1_list])
-expected_all = expected_all.astype(np.uint8)
-
-print(len(expected_all))
+for result in all_results:
+    for x, y, Gx, Gy, sobel in result:
+        expected_x_all.append(x)
+        expected_y_all.append(y)
 
 from pathlib import Path
+vector_dir = Path("../vectors")
+np.savetxt(
+    vector_dir / "input.hex",
+    input_all,
+    fmt="%02X"
+)
+np.savetxt(
+    vector_dir / "expected_sobel.hex",
+    expected_sobel_all,
+    fmt="%02X"
+)
+np.savetxt(
+    vector_dir / "expected_x.hex",
+    expected_x_all,
+    fmt="%X"
+)
 
-vector_dir = Path(__file__).resolve().parent.parent / "vectors"
-vector_dir.mkdir(exist_ok=True)
-
-np.savetxt(vector_dir / "input.hex", input_all, fmt="%02X")
-np.savetxt(vector_dir / "expected_sobel.hex", expected_all, fmt="%02X")
-np.savetxt(vector_dir / "expected_x.hex", expected_x_all, fmt="%X")
-np.savetxt(vector_dir / "expected_y.hex", expected_y_all, fmt="%X")
-
-for file in vector_dir.glob("*.hex"):
-    lines = file.read_text().splitlines()
-    print(file.name, "数量:", len(lines))
-    print("前5项:", lines[:5])
+np.savetxt(
+    vector_dir / "expected_y.hex",
+    expected_y_all,
+    fmt="%X"
+)
