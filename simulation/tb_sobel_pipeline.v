@@ -2,6 +2,11 @@
 
 module tb_sobel_pipeline;
 
+localparam W = 640;
+localparam H = 480;
+localparam X_BITS = 10;
+localparam Y_BITS = 9;
+
 reg clk = 1'b0;
 reg rst_n;
 
@@ -10,18 +15,18 @@ reg [7:0] pixel_in;
 reg pixel_valid;
 reg frame_error;
 
-reg [7:0] expected_sobel_out = 8'd72;
+reg [7:0] expected_sobel_out;
 
-reg [2:0] x_in;
-reg [2:0] y_in;
+reg [X_BITS-1:0] x_in;
+reg [Y_BITS-1:0] y_in;
 
-reg [2:0] expected_x;
-reg [2:0] expected_y;
+reg [X_BITS-1:0] expected_x;
+reg [Y_BITS-1:0] expected_y;
 
 wire [7:0] sobel_out;
 wire valid_out;
-wire [2:0] x_out;
-wire [2:0] y_out;
+wire [X_BITS-1:0] x_out;
+wire [Y_BITS-1:0] y_out;
 
 integer error_count = 0;
 integer valid_count = 0;
@@ -29,9 +34,61 @@ integer count = 0;
 
 integer x, y;
 
+function [7:0] pixel_value;
+    input integer px;
+    input integer py;
+    begin
+        pixel_value = (px + py) & 8'hFF;
+    end
+endfunction
+
+function [7:0] sobel_expected;
+    input integer cx;
+    input integer cy;
+
+    integer gx;
+    integer gy;
+    integer g;
+
+    begin
+        gx =
+            pixel_value(cx + 1, cy - 1)
+            + 2 * pixel_value(cx + 1, cy)
+            + pixel_value(cx + 1, cy + 1)
+            - pixel_value(cx - 1, cy - 1)
+            - 2 * pixel_value(cx - 1, cy)
+            - pixel_value(cx - 1, cy + 1);
+
+        gy =
+            pixel_value(cx - 1, cy + 1)
+            + 2 * pixel_value(cx, cy + 1)
+            + pixel_value(cx + 1, cy + 1)
+            - pixel_value(cx - 1, cy - 1)
+            - 2 * pixel_value(cx, cy - 1)
+            - pixel_value(cx + 1, cy - 1);
+
+        if (gx < 0)
+            gx = -gx;
+
+        if (gy < 0)
+            gy = -gy;
+
+        g = gx + gy;
+
+        if (g > 255)
+            sobel_expected = 8'd255;
+        else
+            sobel_expected = g;
+    end
+endfunction
+
 always #5 clk = ~clk;
 
-sobel_pipeline dut(
+sobel_pipeline #(
+    .W(W),
+    .X_BITS(X_BITS),
+    .Y_BITS(Y_BITS)
+) dut(
     .clk(clk),
     .rst_n(rst_n),
     .pixel_in(pixel_in),
@@ -48,7 +105,8 @@ sobel_pipeline dut(
 
 task send_pixel;
     input [7:0] data;
-    input [2:0] x, y;
+    input [X_BITS-1:0] x;
+    input [Y_BITS-1:0] y;
     begin
         @(negedge clk);
         pixel_in = data;
@@ -68,9 +126,9 @@ initial begin
     #20;
     rst_n = 1;
 
-    for(y = 0; y < 6; y = y + 1) begin
-        for (x = 0; x < 8; x = x + 1) begin
-            send_pixel(8*y+x, x, y);
+    for(y = 0; y < H; y = y + 1) begin
+        for (x = 0; x < W; x = x + 1) begin
+            send_pixel(pixel_value(x, y), x, y);
         end
     end
 
@@ -80,7 +138,7 @@ initial begin
 
     #10;
 
-    if (valid_count != 24) begin
+    if (valid_count != (W - 2) * (H - 2)) begin
         $display("valid count error!");
         $display("valid count = %d",valid_count);
     end
@@ -97,8 +155,9 @@ always @(posedge clk) begin
     if (rst_n) begin
         count <= count + 1;
         if (valid_out) begin
-            expected_x = (valid_count % 6) + 1;
-            expected_y = (valid_count / 6) + 1;
+            expected_x = (valid_count % (W - 2)) + 1;
+            expected_y = (valid_count / (W - 2)) + 1;
+            expected_sobel_out = sobel_expected(expected_x, expected_y);
 	        if (sobel_out !== expected_sobel_out ||
                 x_out !== expected_x ||
                 y_out !== expected_y) begin

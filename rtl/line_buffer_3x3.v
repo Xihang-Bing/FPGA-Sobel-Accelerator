@@ -1,20 +1,26 @@
-module line_buffer_3x3(
+module line_buffer_3x3#(
+    parameter W = 640,
+    parameter X_BITS = 10,
+    parameter Y_BITS = 9
+)(
     input clk,
     input rst_n,
     input [7:0] pixel_in,
     input pixel_valid,
-    input [2:0] x_in,y_in,
+    input [X_BITS - 1:0] x_in,
+    input [Y_BITS - 1:0] y_in,
     input frame_error,
 
     output reg [7:0] p00, p01, p02, p10, p11, p12, p20, p21, p22,
-    output reg [2:0] center_x,center_y,
+    output reg [X_BITS - 1:0] center_x,
+    output reg [Y_BITS - 1:0] center_y,
     output reg window_valid
 
 );
 
 
-reg [7:0] line_buffer_1 [0:7];
-reg [7:0] line_buffer_2 [0:7];
+reg [7:0] line_buffer_1 [0:W - 1];
+reg [7:0] line_buffer_2 [0:W - 1];
 
 always @(posedge clk or negedge rst_n) begin
     if (!rst_n)  begin

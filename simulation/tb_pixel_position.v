@@ -1,31 +1,42 @@
 `timescale 1ns/1ps
 
 module tb_pixel_position;
+
+    localparam W = 640;
+    localparam H = 480;
+    localparam X_BITS = 4;
+    localparam Y_BITS = 3;
+
     reg clk = 1'b0;
     reg rst_n;
     reg pixel_valid;
 
-    wire [2:0] x;
-    wire [2:0] y;
+    wire [X_BITS-1:0] x;
+    wire [Y_BITS-1:0] y;
 	wire frame_error;
     wire sync_locked;
 	
 	reg SOF = 0;
 	reg EOL = 0;
 
-    reg [2:0] expected_x;
-    reg [2:0] expected_y;
+    reg [X_BITS-1:0] expected_x;
+    reg [Y_BITS-1:0] expected_y;
 	reg expected_frame_error = 0;
     reg expected_sync_locked = 0;
 
     integer error_count = 0;
     integer count = 0;
-
+    integer row;
     integer pixel_count = 0;
 
 always #5 clk = ~clk;
 
-pixel_position dut (
+pixel_position #(
+    .W(W),
+    .H(H),
+    .X_BITS(X_BITS),
+    .Y_BITS(Y_BITS)
+) dut (
     .clk(clk),
     .rst_n(rst_n),
     .pixel_valid(pixel_valid),
@@ -41,18 +52,31 @@ always @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
         pixel_count <= 0;
 		expected_frame_error <= 0;
+        expected_sync_locked <= 1;
+    end
+    else if (pixel_valid && expected_sync_locked) begin
+        if (SOF && EOL) begin
+            expected_frame_error <= 1;
+        end
+        else if (SOF) begin
+            pixel_count <= 1;
+            expected_frame_error <= 0;
+            expected_sync_locked <= 0;
+        end
     end
     else if (pixel_valid && !expected_sync_locked) begin
 		  if (SOF) begin
-			pixel_count <= 1;
             expected_frame_error <= EOL;
+            if (!EOL)
+                pixel_count <= 1;
 		  end
         else if (!expected_frame_error) begin
-				if (EOL != ((pixel_count % 8) == 7)) begin
+				if (EOL != ((pixel_count % W) == W - 1)) begin
                 expected_frame_error <= 1;
             end
-				else if (pixel_count == 47) begin
+				else if (pixel_count == W * H - 1) begin
 					 pixel_count <= 0;
+                     expected_sync_locked <= 1;
 				end
 				else begin
                 pixel_count <= pixel_count + 1;
@@ -63,16 +87,16 @@ end
 
 
 always @(*) begin
-    expected_x = pixel_count % 8;
-    expected_y = (pixel_count / 8) % 6;
+    expected_x = pixel_count % W;
+    expected_y = (pixel_count / W) % H;
 	 
 end
 
 initial begin
     rst_n = 1'b0;
     pixel_valid = 1'b0;
-    expected_sync_locked = 1;
     SOF = 0;
+    EOL = 0;
 
     repeat (2) @(negedge clk);
     #20 rst_n = 1'b1;
@@ -81,74 +105,60 @@ initial begin
     repeat (2) @(negedge clk);
 
     SOF = 1;
-    expected_sync_locked = 0;
     @(negedge clk);
     SOF = 0;
-    
-	 
-	SOF = 1;
+
+    SOF = 1;
     pixel_valid = 1'b1;
-	@(negedge clk);
-	pixel_valid = 1'b0;
-	EOL = 1;
-	repeat (2) @(negedge clk);
-	
-	EOL = 1;	 
-	SOF = 1;
-	pixel_valid = 1;
-	@(negedge clk);
-	
-	SOF = 0;
-	EOL = 0;
-	repeat (2) @(negedge clk);
-	
+    @(negedge clk);
+
+    pixel_valid = 1'b0;
+    EOL = 1;
+    repeat (2) @(negedge clk);
+
+    EOL = 1;
     SOF = 1;
-    EOL = 0;
-    @(negedge clk);	 
-	SOF = 0;
-
-    repeat (6) @(negedge clk);
-    EOL = 1;
+    pixel_valid = 1'b1;
     @(negedge clk);
-    EOL = 0;
 
-    repeat (7) @(negedge clk);
-    EOL = 1;
-    @(negedge clk);
+    SOF = 0;
     EOL = 0;
-
-    repeat (7) @(negedge clk);
-    EOL = 1;
-    @(negedge clk);
-    EOL = 0;
-
-    repeat (7) @(negedge clk);
-    EOL = 1;
-    @(negedge clk);
-    EOL = 0;
-
-    repeat (7) @(negedge clk);
-    EOL = 1;
-    @(negedge clk);
-    EOL = 0;
-
-    repeat (7) @(negedge clk);
-    EOL = 1;
-    @(negedge clk);
-    EOL = 0;
+    repeat (2) @(negedge clk);
 
     SOF = 1;
     EOL = 0;
-    @(negedge clk);	 
-	SOF = 0;
+    @(negedge clk);
+    SOF = 0;
 
-	@(posedge clk);
-	#1;
-	$display("count: %d", count);
+    repeat (W - 2) @(negedge clk);
+
+    EOL = 1;
+    @(negedge clk);
+    EOL = 0;
+
+    for (row = 1; row < H; row = row + 1) begin
+        repeat (W - 1) @(negedge clk);
+        EOL = 1;
+        @(negedge clk);
+        EOL = 0;
+    end
+
+    SOF = 1;
+    EOL = 0;
+    @(negedge clk);
+    SOF = 0;
+
+
+    @(posedge clk);
+    #1;
+
+    $display("W = %d, H = %d", W, H);
+    $display("count: %d", count);
     $display("error_count: %d", error_count);
-	 
-	if (!error_count)
-		$display("no error");
+
+    if (!error_count)
+        $display("no error");
+
     $finish;
 end
 

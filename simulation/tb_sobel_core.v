@@ -1,14 +1,19 @@
 `timescale 1ns/1ps
 
 module tb_sobel_core;
+
+localparam X_BITS = 10;
+localparam Y_BITS = 9;
+
 reg clk = 1'b0;
 reg rst_n;
 
 reg window_valid;
-reg [2:0] x_in, y_in;
+reg [X_BITS-1:0] x_in;
+reg [Y_BITS-1:0] y_in;
 
-reg [2:0] expected_x;
-reg [2:0] expected_y;
+reg [X_BITS-1:0] expected_x;
+reg [Y_BITS-1:0] expected_y;
 reg [7:0] expected_sobel;
 reg expected_valid;
 
@@ -18,14 +23,18 @@ reg [7:0] p20, p21, p22;
 
 wire [7:0] sobel_out;
 wire valid_out;
-wire [2:0] x_out, y_out;
+wire [X_BITS-1:0] x_out;
+wire [Y_BITS-1:0] y_out;
 
 integer error_count = 0;
 integer count = 0;
 
 always #5 clk = ~clk;
 
-sobel_core core(
+sobel_core #(
+    .X_BITS(X_BITS),
+    .Y_BITS(Y_BITS)
+) core(
     .clk(clk),
     .rst_n(rst_n),
     .window_valid(window_valid),
@@ -71,13 +80,14 @@ initial begin
 
     window_valid = 1;
 
-    x_in = 3'd3;
-    y_in = 3'd2;
+    x_in = 320;
+    y_in = 240;
+
+    expected_x = 320;
+    expected_y = 240;
 
     expected_sobel = 8'd0;
     expected_valid = 1'b1;
-    expected_x = 3'd3;
-    expected_y = 3'd2;
 	 
 	 @(posedge clk);
 	 #2;
@@ -96,13 +106,14 @@ initial begin
     p21 = 8'd0;
     p22 = 8'd50;
 
-    x_in = 3'd4;
-    y_in = 3'd2;
+    x_in = 500;
+    y_in = 300;
+
+    expected_x = 500;
+    expected_y = 300;
 
     expected_sobel = 8'd200;
     expected_valid = 1'b1;
-    expected_x = 3'd4;
-    expected_y = 3'd2;
 
     @(posedge clk);
     #2;
@@ -122,13 +133,15 @@ initial begin
     p21 = 8'd0;
     p22 = 8'd0;
 
-    x_in = 3'd5;
-    y_in = 3'd2;
+    x_in = 638;
+    y_in = 478;
+
+    expected_x = 638;
+    expected_y = 478;
 
     expected_sobel = 8'd200;
     expected_valid = 1'b1;
-    expected_x = 3'd5;
-    expected_y = 3'd2;
+
 
     @(posedge clk);
     #2;
@@ -148,13 +161,13 @@ initial begin
     p21 = 8'd50;
     p22 = 8'd50;
 
-    x_in = 3'd5;
-    y_in = 3'd3;
+    x_in = 300;
+    y_in = 400;
 
     expected_sobel = 8'd200;
     expected_valid = 1'b1;
-    expected_x = 3'd5;
-    expected_y = 3'd3;
+    expected_x = 300;
+    expected_y = 400;
 
     @(posedge clk);
     #2;
@@ -174,13 +187,13 @@ initial begin
     p21 = 8'd0;
     p22 = 8'd0;
 
-    x_in = 3'd5;
-    y_in = 3'd4;
+    x_in = 200;
+    y_in = 300;
 
     expected_sobel = 8'd200;
     expected_valid = 1'b1;
-    expected_x = 3'd5;
-    expected_y = 3'd4;
+    expected_x = 200;
+    expected_y = 300;
 
     @(posedge clk);
     #2;
@@ -200,13 +213,14 @@ initial begin
     p21 = 8'd0;
     p22 = 8'd255;
 
-    x_in = 3'd6;
-    y_in = 3'd4;
+    x_in = 638;
+    y_in = 100;
 
     expected_sobel = 8'd255;
     expected_valid = 1'b1;
-    expected_x = 3'd6;
-    expected_y = 3'd4;
+
+    expected_x = 638;
+    expected_y = 100;
 
     @(posedge clk);
     #2;
@@ -228,14 +242,14 @@ initial begin
     p21 = 8'd78;
     p22 = 8'd90;
     
-    x_in = 3'd1;
-    y_in = 3'd1;
+    x_in = 455;
+    y_in = 100;
     
     expected_valid = 1'b0;
     
     expected_sobel = 8'd255;
-    expected_x = 3'd6;
-    expected_y = 3'd4;
+    expected_x = 638;
+    expected_y = 100;
     
     @(posedge clk);
     #2;

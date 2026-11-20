@@ -2,6 +2,11 @@
 
 module tb_sobel_stream_top;
 
+localparam W = 640;
+localparam H = 480;
+localparam X_BITS = 10;
+localparam Y_BITS = 9;
+
 reg clk = 1'b0;
 reg rst_n;
 
@@ -12,18 +17,13 @@ reg EOL;
 
 wire [7:0] sobel_out;
 wire valid_out;
-wire [2:0] x_out;
-wire [2:0] y_out;
+wire [X_BITS-1:0] x_out;
+wire [Y_BITS-1:0] y_out;
 wire frame_error;
 
 reg [7:0] expected_sobel_out = 8'd72;
-reg [2:0] expected_x;
-reg [2:0] expected_y;
-
-reg [7:0] input_mem [0:383];
-reg [7:0] expected_sobel_mem [0:191];
-reg [2:0] expected_x_mem [0:191];
-reg [2:0] expected_y_mem [0:191];
+reg [X_BITS-1:0] expected_x;
+reg [Y_BITS-1:0] expected_y;
 
 integer x, y;
 
@@ -34,9 +34,62 @@ integer count = 0;
 
 integer i;
 
+function [7:0] pixel_value;
+    input integer px;
+    input integer py;
+    begin
+        pixel_value = (px + py) & 8'hFF;
+    end
+endfunction
+
+function [7:0] sobel_expected;
+    input integer cx;
+    input integer cy;
+
+    integer gx;
+    integer gy;
+    integer g;
+
+    begin
+        gx =
+            pixel_value(cx + 1, cy - 1)
+            + 2 * pixel_value(cx + 1, cy)
+            + pixel_value(cx + 1, cy + 1)
+            - pixel_value(cx - 1, cy - 1)
+            - 2 * pixel_value(cx - 1, cy)
+            - pixel_value(cx - 1, cy + 1);
+
+        gy =
+            pixel_value(cx - 1, cy + 1)
+            + 2 * pixel_value(cx, cy + 1)
+            + pixel_value(cx + 1, cy + 1)
+            - pixel_value(cx - 1, cy - 1)
+            - 2 * pixel_value(cx, cy - 1)
+            - pixel_value(cx + 1, cy - 1);
+
+        if (gx < 0)
+            gx = -gx;
+
+        if (gy < 0)
+            gy = -gy;
+
+        g = gx + gy;
+
+        if (g > 255)
+            sobel_expected = 8'd255;
+        else
+            sobel_expected = g;
+    end
+endfunction
+
 always #5 clk = ~clk;
 
-sobel_stream_top dut(
+sobel_stream_top #(
+    .W(W),
+    .H(H),
+    .X_BITS(X_BITS),
+    .Y_BITS(Y_BITS)
+) dut(
     .sobel_out(sobel_out),
     .valid_out(valid_out),
     .x_out(x_out),
@@ -65,7 +118,8 @@ endtask
 
 task send_pixel;
     input [7:0] data;
-    input [2:0] x, y;
+    input [X_BITS-1:0] x;
+    input [Y_BITS-1:0] y;
     begin
         @(negedge clk);
 
@@ -73,7 +127,7 @@ task send_pixel;
         pixel_valid = 1'b1;
 
         SOF = (x == 0 && y == 0);
-        EOL = (x == 7);
+        EOL = (x == W - 1);
 
         input_count = input_count + 1;
     end
@@ -96,13 +150,6 @@ task send_raw_pixel;
 endtask
 
 initial begin
-    $readmemh("D:/sobel_proj/vectors/input.hex", input_mem);
-    $readmemh("D:/sobel_proj/vectors/expected_sobel.hex", expected_sobel_mem);
-    $readmemh("D:/sobel_proj/vectors/expected_x.hex", expected_x_mem);
-    $readmemh("D:/sobel_proj/vectors/expected_y.hex", expected_y_mem);
-end
-
-initial begin
     rst_n = 0;
     pixel_in = 0;
     pixel_valid = 0;
@@ -111,12 +158,10 @@ initial begin
     #20;
     rst_n = 1;
 
-    for (i = 0; i < 384; i = i + 1) begin
-        send_raw_pixel(
-            input_mem[i],
-            (i % 48 == 0),
-            (i % 8 == 7)
-        );
+    for (y = 0; y < H; y = y + 1) begin
+        for (x = 0; x < W; x = x + 1) begin
+            send_pixel(pixel_value(x, y), x, y);
+        end
     end
 
     @(negedge clk);
@@ -127,12 +172,12 @@ initial begin
     repeat (5) @(posedge clk);
     @(negedge clk); 
 
-    if (valid_count != 192) begin
+    if (valid_count != (W - 2) * (H - 2)) begin
         $display("valid count error!");
         $display("valid count = %d",valid_count);
     end
 
-    if (input_count != 384) begin
+    if (input_count != W * H) begin
         $display("input count error!");
         $display("input count = %d", input_count);
     end
@@ -149,55 +194,26 @@ initial begin
     $finish;
 end
 
-initial begin
-    #1;
-    $display("input[0] = %h", input_mem[0]);
-    $display("input[48] = %h", input_mem[48]);
-
-    $display("expected[0] = %h", expected_sobel_mem[0]);
-    $display("expected[24] = %h", expected_sobel_mem[24]);
-
-    $display("x[0] = %d, y[0] = %d",
-             expected_x_mem[0], expected_y_mem[0]);
-
-    $display("x[24] = %d, y[24] = %d",
-             expected_x_mem[24], expected_y_mem[24]);
-end
-
 always @(posedge clk) begin
     #1;
     if (rst_n) begin
         count = count + 1;
-
         if (valid_out) begin
-
-            if (valid_count < 192) begin
-
-                if (sobel_out !== expected_sobel_mem[valid_count] ||
-                    x_out !== expected_x_mem[valid_count] ||
-                    y_out !== expected_y_mem[valid_count]) begin
-
-                    error_count = error_count + 1;
-
-                    $display("error at index %d", valid_count);
-
-                    $display("sobel: actual=%d expected=%d",
-                        sobel_out, expected_sobel_mem[valid_count]);
-
-                    $display("x: actual=%d expected=%d",
-                        x_out, expected_x_mem[valid_count]);
-
-                    $display("y: actual=%d expected=%d",
-                        y_out, expected_y_mem[valid_count]);
-
-                end
-
-            end
-            else begin
-                error_count = error_count + 1;
-                $display("unexpected extra output!");
-            end
-
+            expected_x = (valid_count % (W - 2)) + 1;
+            expected_y = (valid_count / (W - 2)) + 1;       
+            expected_sobel_out = sobel_expected(expected_x, expected_y);
+        if (sobel_out !== expected_sobel_out ||
+                x_out !== expected_x ||
+                y_out !== expected_y) begin
+            error_count = error_count + 1;
+            $display("error at index %d", valid_count);
+            $display("sobel: actual=%d expected=%d",
+                sobel_out, expected_sobel_out);
+            $display("x: actual=%d expected=%d",
+                x_out, expected_x);
+            $display("y: actual=%d expected=%d",
+                y_out, expected_y);
+        end
             valid_count = valid_count + 1;
         end
     end

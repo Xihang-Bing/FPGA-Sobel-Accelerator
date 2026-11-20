@@ -1,11 +1,17 @@
-module pixel_position(
+module pixel_position#(
+    parameter W = 640,
+    parameter H = 480,
+    parameter X_BITS = 10,
+    parameter Y_BITS = 9
+    
+    )(
     input clk,
     input rst_n,
 
     input pixel_valid,
     
-    output reg [2:0] x = 3'd0,
-    output reg [2:0] y = 3'd0,
+    output reg [X_BITS-1:0] x = 0,
+    output reg [Y_BITS-1:0] y = 0,
 	 
 	input SOF,
 	input EOL,
@@ -42,13 +48,13 @@ always @(posedge clk or negedge rst_n) begin
             end		
 		  end
         else if (!frame_error) begin
-		     if (EOL != (x ==7)) begin
+		     if (EOL != (x == W - 1)) begin
                 frame_error <= 1;
              end
-             else if (x < 7) begin
+             else if (x < W - 1) begin
                 x <= x + 1'b1;
              end
-             else if(y < 5) begin
+             else if(y < H - 1) begin
                     y <= y + 1'b1;
                     x <= 0;
                    end

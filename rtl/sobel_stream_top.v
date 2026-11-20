@@ -1,4 +1,9 @@
-module sobel_stream_top(
+module sobel_stream_top #(
+    parameter W = 640,
+    parameter H = 480,
+    parameter X_BITS = 10,
+    parameter Y_BITS = 9
+)(
     input clk,
     input rst_n,
 
@@ -9,19 +14,24 @@ module sobel_stream_top(
 
     output [7:0] sobel_out,
     output valid_out,
-    output [2:0] x_out,
-    output [2:0] y_out,
+    output [X_BITS - 1:0] x_out,
+    output [Y_BITS - 1:0] y_out,
 
     output frame_error
 );
 
 wire [7:0] stream_pixel;
-wire [2:0] stream_x;
-wire [2:0] stream_y;
+wire [X_BITS - 1:0] stream_x;
+wire [Y_BITS - 1:0] stream_y;
 wire stream_valid;
 wire stream_frame_error;
 
-pixel_stream stream(
+pixel_stream #(
+    .W(W),
+    .H(H),
+    .X_BITS(X_BITS),
+    .Y_BITS(Y_BITS)
+) stream(
     .clk(clk),
     .rst_n(rst_n),
 
@@ -37,7 +47,11 @@ pixel_stream stream(
     .frame_error(stream_frame_error)
 );
 
-sobel_pipeline pipeline(
+sobel_pipeline #(
+    .W(W),
+    .X_BITS(X_BITS),
+    .Y_BITS(Y_BITS)
+) pipeline(
     .clk(clk),
     .rst_n(rst_n),
 

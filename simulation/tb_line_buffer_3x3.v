@@ -2,18 +2,25 @@
 
 module tb_line_buffer_3x3;
 
+localparam W = 640;
+localparam H = 480;
+localparam X_BITS = 10;
+localparam Y_BITS = 9;
+
 reg clk = 1'b0;
 reg rst_n;
 reg [7:0] pixel_in;
 reg pixel_valid;
-reg [2:0] x_in, y_in;
+reg [X_BITS-1:0] x_in;
+reg [Y_BITS-1:0] y_in;
 reg frame_error;
 reg [7:0] expected_p00, expected_p01, expected_p02;
 reg [7:0] expected_p10, expected_p11, expected_p12;
 reg [7:0] expected_p20, expected_p21, expected_p22;
 
 wire [7:0] p00, p01, p02, p10, p11, p12, p20, p21, p22;
-wire [2:0] center_x, center_y;
+wire [X_BITS-1:0] center_x;
+wire [Y_BITS-1:0] center_y;
 wire window_valid;
 
 integer error_count = 0;
@@ -23,9 +30,21 @@ integer x, y;
 
 integer pixel_count = 0;
 
+function [7:0] pixel_value;
+    input integer px;
+    input integer py;
+    begin
+        pixel_value = (px + py) & 8'hFF;
+    end
+endfunction
+
 always #5 clk = ~clk;
 
-line_buffer_3x3 uut(
+line_buffer_3x3 #(
+    .W(W),
+    .X_BITS(X_BITS),
+    .Y_BITS(Y_BITS)
+) uut(
     .clk(clk),
     .rst_n(rst_n),
     .window_valid(window_valid),
@@ -48,7 +67,8 @@ line_buffer_3x3 uut(
 );
 task send_pixel;
     input [7:0] data;
-    input [2:0] x, y;
+    input [X_BITS-1:0] x;
+    input [Y_BITS-1:0] y;
     begin
         @(negedge clk);
         pixel_in = data;
@@ -70,9 +90,9 @@ initial begin
     #20;
     rst_n = 1;
 
-    for(y = 0; y < 6; y = y + 1) begin
-        for (x = 0; x < 8; x = x + 1) begin
-            send_pixel(8*y+x, x, y);
+    for (y = 0; y < H; y = y + 1) begin
+        for (x = 0; x < W; x = x + 1) begin
+            send_pixel(pixel_value(x, y), x, y);
         end
     end
     $display("count = %d",count);
@@ -85,17 +105,17 @@ initial begin
 end
 
 always @(*) begin
-    expected_p00 = 8 * (center_y-1) + (center_x-1);
-    expected_p01 = 8 * (center_y-1) + (center_x);
-    expected_p02 = 8 * (center_y-1) + (center_x+1);
+    expected_p00 = pixel_value(center_x - 1, center_y - 1);
+    expected_p01 = pixel_value(center_x,     center_y - 1);
+    expected_p02 = pixel_value(center_x + 1, center_y - 1);
 
-    expected_p10 = 8 * (center_y) + (center_x-1);
-    expected_p11 = 8 * (center_y) + (center_x);
-    expected_p12 = 8 * (center_y) + (center_x+1);
+    expected_p10 = pixel_value(center_x - 1, center_y);
+    expected_p11 = pixel_value(center_x,     center_y);
+    expected_p12 = pixel_value(center_x + 1, center_y);
 
-    expected_p20 = 8 * (center_y+1) + (center_x-1);
-    expected_p21 = 8 * (center_y+1) + (center_x);
-    expected_p22 = 8 * (center_y+1) + (center_x+1);
+    expected_p20 = pixel_value(center_x - 1, center_y + 1);
+    expected_p21 = pixel_value(center_x,     center_y + 1);
+    expected_p22 = pixel_value(center_x + 1, center_y + 1);
 end
 
 always @(posedge clk) begin

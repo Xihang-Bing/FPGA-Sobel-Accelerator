@@ -1,9 +1,12 @@
-module sobel_core(
+module sobel_core#(
+    parameter X_BITS = 10,
+    parameter Y_BITS = 9
+)(
     input clk,
     input rst_n,
     input window_valid,
-    input [2:0] x_in,
-    input [2:0] y_in,
+    input [X_BITS - 1:0] x_in,
+    input [Y_BITS - 1:0] y_in,
 
     input [7:0] p00, p01, p02,
     input [7:0] p10, p11, p12,
@@ -11,8 +14,8 @@ module sobel_core(
 
     output reg [7:0] sobel_out,
     output reg valid_out,
-    output reg [2:0] x_out,
-    output reg [2:0] y_out
+    output reg [X_BITS - 1:0] x_out,
+    output reg [Y_BITS - 1:0] y_out
 );
 
 reg [9:0] Gx_pos;
