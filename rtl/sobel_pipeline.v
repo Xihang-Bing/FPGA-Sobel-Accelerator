@@ -1,6 +1,6 @@
 module sobel_pipeline#(
 
-    parameter W = 10,
+    parameter W = 640,
     parameter X_BITS = 10,
     parameter Y_BITS = 9   
 

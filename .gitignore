@@ -62,3 +62,6 @@ simulation/modelsim/*.xrf
 simulation/modelsim/*.sft
 simulation/modelsim/*.cr.mti
 simulation/modelsim/modelsim.ini
+
+# UART validation generated output (keep input fixture in images/)
+/output/
