@@ -10,11 +10,11 @@ import serial
 # ==================== 参数 ====================
 
 ROOT = Path(__file__).resolve().parent.parent
-IMAGE_PATH = ROOT / "images" / "test.jpg"
+IMAGE_PATH = ROOT / "images" / "test3.jpg"
 OUTPUT_DIR = ROOT / "output"
 
 PORT = "COM3"
-BAUD_RATE = 115200
+BAUD_RATE = 2000000
 
 W = 640
 H = 480
@@ -87,19 +87,8 @@ with serial.Serial(
     print("开始发送图片，同时接收 FPGA 结果...")
     start_time = time.monotonic()
 
-    sent = 0
-    CHUNK_SIZE = 128
-
-    print("限速发送模式：128 字节 / 20 ms")
-    send_start = time.monotonic()
-
-    for i in range(0, len(packet), CHUNK_SIZE):
-        chunk = packet[i:i + CHUNK_SIZE]
-        sent += ser.write(chunk)
-        ser.flush()
-        time.sleep(0.02)
-
-    print(f"发送阶段耗时：{time.monotonic() - send_start:.2f} 秒")
+    sent = ser.write(packet)
+    ser.flush()
 
     # 等待 FPGA 发送最后剩余的数据
     receiver.join(timeout=10)
@@ -131,7 +120,7 @@ fpga_image = np.frombuffer(
     bytes(received), dtype=np.uint8
 ).reshape(H - 2, W - 2)
 
-output_path = OUTPUT_DIR / "sobel_fpga.png"
+output_path = OUTPUT_DIR / "sobel_fpga3.png"
 
 cv2.imwrite(str(output_path), fpga_image)
 
@@ -152,7 +141,7 @@ reference = np.clip(magnitude, 0, 255).astype(np.uint8)
 # FPGA 不输出图像外围一圈像素
 reference = reference[1:-1, 1:-1]
 
-reference_path = OUTPUT_DIR / "sobel_reference.png"
+reference_path = OUTPUT_DIR / "sobel_reference3.png"
 cv2.imwrite(str(reference_path), reference)
 
 # ==================== 逐像素比较 ====================
