@@ -1,0 +1,16 @@
+Fitter Status : Successful - Sat Dec 05 11:25:34 2026
+Quartus II 64-Bit Version : 13.1.0 Build 162 10/23/2013 SJ Full Version
+Revision Name : pixel_position
+Top-level Entity Name : sobel_uart_system_top
+Family : Cyclone IV E
+Device : EP4CE6E22C8
+Timing Models : Final
+Total logic elements : 939 / 6,272 ( 15 % )
+    Total combinational functions : 810 / 6,272 ( 13 % )
+    Dedicated logic registers : 416 / 6,272 ( 7 % )
+Total registers : 416
+Total pins : 5 / 92 ( 5 % )
+Total virtual pins : 0
+Total memory bits : 15,360 / 276,480 ( 6 % )
+Embedded Multiplier 9-bit elements : 0 / 30 ( 0 % )
+Total PLLs : 0 / 2 ( 0 % )

@@ -4,7 +4,7 @@
 module tb_uart_tx;
 
 localparam CLK_FREQ   = 50_000_000;
-localparam BAUD_RATE  = 115200;
+localparam BAUD_RATE  = 2000000;
 localparam BIT_CYCLES = CLK_FREQ / BAUD_RATE;
 localparam BIT_TIME   = BIT_CYCLES * 20;
 

@@ -1,3 +1,5 @@
+> 历史阶段归档：本文保留当时的配置与结果，不代表当前完整 UART 系统。当前说明见 [validation.md](validation.md) 和仓库 README。
+
 # FPGA Sobel over UART：真实图像端到端验证
 
 ## 已验证的版本

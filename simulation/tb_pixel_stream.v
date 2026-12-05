@@ -3,8 +3,8 @@
 module tb_pixel_stream;
    localparam W = 640;
    localparam H = 480;
-   localparam X_BITS = 4;
-   localparam Y_BITS = 3;
+   localparam X_BITS = 10;
+   localparam Y_BITS = 9;
 
    reg clk = 1'b0;
    reg rst_n;

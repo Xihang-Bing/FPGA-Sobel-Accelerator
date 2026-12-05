@@ -1,0 +1,198 @@
+# do simulation/run.do
+# ** Warning: (vlib-34) Library already exists at "simulation/build/work".
+#
+# Modifying modelsim.ini
+# rtl/line_buffer_3x3.v rtl/pixel_position.v rtl/pixel_stream.v rtl/sobel_core.v rtl/sobel_pipeline.v rtl/sobel_stream_top.v rtl/sobel_uart_bridge.v rtl/sobel_uart_system_top.v rtl/uart_frame_parser.v rtl/uart_image_input_top.v rtl/uart_rx.v rtl/uart_rx_top.v rtl/uart_tx.v
+# rtl/line_buffer_3x3.v rtl/pixel_position.v rtl/pixel_stream.v rtl/sobel_core.v rtl/sobel_pipeline.v rtl/sobel_stream_top.v rtl/sobel_uart_bridge.v rtl/sobel_uart_system_top.v rtl/uart_frame_parser.v rtl/uart_rx.v rtl/uart_rx_top.v rtl/uart_tx.v
+# simulation/tb_line_buffer_3x3.v simulation/tb_pixel_position.v simulation/tb_pixel_stream.v simulation/tb_sobel_core.v simulation/tb_sobel_pipeline.v simulation/tb_sobel_stream_top.v simulation/tb_sobel_uart_bridge.v simulation/tb_uart_frame_parser.v simulation/tb_uart_image_input.v simulation/tb_uart_rx.v simulation/tb_uart_tx.v
+# simulation/tb_line_buffer_3x3.v simulation/tb_pixel_position.v simulation/tb_pixel_stream.v simulation/tb_sobel_core.v simulation/tb_sobel_pipeline.v simulation/tb_sobel_stream_top.v simulation/tb_sobel_uart_bridge.v simulation/tb_uart_frame_parser.v simulation/tb_uart_rx.v simulation/tb_uart_tx.v
+# Model Technology ModelSim ALTERA vlog 10.1d Compiler 2012.11 Nov  2 2012
+# -- Compiling module line_buffer_3x3
+# -- Compiling module pixel_position
+# -- Compiling module pixel_stream
+# -- Compiling module sobel_core
+# -- Compiling module sobel_pipeline
+# -- Compiling module sobel_stream_top
+# -- Compiling module sobel_uart_bridge
+# -- Compiling module sobel_uart_system_top
+# -- Compiling module uart_frame_parser
+# -- Compiling module uart_rx
+# -- Compiling module uart_rx_top
+# -- Compiling module uart_tx
+# -- Compiling module tb_line_buffer_3x3
+# -- Compiling module tb_pixel_position
+# -- Compiling module tb_pixel_stream
+# -- Compiling module tb_sobel_core
+# -- Compiling module tb_sobel_pipeline
+# -- Compiling module tb_sobel_stream_top
+# -- Compiling module tb_sobel_uart_bridge
+# -- Compiling module tb_uart_frame_parser
+# -- Compiling module tb_uart_rx
+# -- Compiling module tb_uart_tx
+#
+# Top level modules:
+# 	sobel_uart_system_top
+# 	uart_rx_top
+# 	tb_line_buffer_3x3
+# 	tb_pixel_position
+# 	tb_pixel_stream
+# 	tb_sobel_core
+# 	tb_sobel_pipeline
+# 	tb_sobel_stream_top
+# 	tb_sobel_uart_bridge
+# 	tb_uart_frame_parser
+# 	tb_uart_rx
+# 	tb_uart_tx
+# TEST_BEGIN tb_pixel_position
+# vsim -onfinish stop work.tb_pixel_position
+# Loading work.tb_pixel_position
+# Loading work.pixel_position
+# W =         640, H =         480
+# count:      307213
+# error_count:           0
+# no error
+# ** Note: $finish    : simulation/tb_pixel_position.v(162)
+#    Time: 3072136 ns  Iteration: 0  Instance: /tb_pixel_position
+# Break in Module tb_pixel_position at simulation/tb_pixel_position.v line 162
+# Stopped at simulation/tb_pixel_position.v line 162
+# TEST_END tb_pixel_position
+# TEST_BEGIN tb_pixel_stream
+# vsim -onfinish stop work.tb_pixel_stream
+# Loading work.tb_pixel_stream
+# Loading work.pixel_stream
+# Loading work.pixel_position
+# ** Warning: (vsim-3017) rtl/pixel_stream.v(43): [TFMPC] - Too few port connections. Expected 9, found 8.
+#
+#         Region: /tb_pixel_stream/stream/u_position
+# ** Warning: (vsim-3722) rtl/pixel_stream.v(43): [TFMPC] - Missing connection for port 'sync_locked'.
+#
+# no error
+# W =         640, H =         480
+# count =      307211
+# error_count =           0
+# SOF output: pixel=220, position=(   0,  0), valid=1
+# ** Note: $finish    : simulation/tb_pixel_stream.v(128)
+#    Time: 3072101 ns  Iteration: 0  Instance: /tb_pixel_stream
+# Break in Module tb_pixel_stream at simulation/tb_pixel_stream.v line 128
+# Stopped at simulation/tb_pixel_stream.v line 128
+# TEST_END tb_pixel_stream
+# TEST_BEGIN tb_line_buffer_3x3
+# vsim -onfinish stop work.tb_line_buffer_3x3
+# Loading work.tb_line_buffer_3x3
+# Loading work.line_buffer_3x3
+# count =      614401
+# error count =           0
+# valid count =      304964
+# ** Note: $finish    : simulation/tb_line_buffer_3x3.v(104)
+#    Time: 6144020 ns  Iteration: 0  Instance: /tb_line_buffer_3x3
+# Break in Module tb_line_buffer_3x3 at simulation/tb_line_buffer_3x3.v line 104
+# Stopped at simulation/tb_line_buffer_3x3.v line 104
+# TEST_END tb_line_buffer_3x3
+# TEST_BEGIN tb_sobel_core
+# vsim -onfinish stop work.tb_sobel_core
+# Loading work.tb_sobel_core
+# Loading work.sobel_core
+# no error
+# count:           7
+# ** Note: $finish    : simulation/tb_sobel_core.v(266)
+#    Time: 107 ns  Iteration: 0  Instance: /tb_sobel_core
+# Break in Module tb_sobel_core at simulation/tb_sobel_core.v line 266
+# Stopped at simulation/tb_sobel_core.v line 266
+# TEST_END tb_sobel_core
+# TEST_BEGIN tb_sobel_pipeline
+# vsim -onfinish stop work.tb_sobel_pipeline
+# Loading work.tb_sobel_pipeline
+# Loading work.sobel_pipeline
+# Loading work.sobel_core
+# Loading work.line_buffer_3x3
+# count =      307201
+# error count =           0
+# valid count =      304964
+# ** Note: $finish    : simulation/tb_sobel_pipeline.v(150)
+#    Time: 3072030 ns  Iteration: 0  Instance: /tb_sobel_pipeline
+# Break in Module tb_sobel_pipeline at simulation/tb_sobel_pipeline.v line 150
+# Stopped at simulation/tb_sobel_pipeline.v line 150
+# TEST_END tb_sobel_pipeline
+# TEST_BEGIN tb_sobel_stream_top
+# vsim -onfinish stop work.tb_sobel_stream_top
+# Loading work.tb_sobel_stream_top
+# Loading work.sobel_stream_top
+# Loading work.pixel_stream
+# Loading work.pixel_position
+# Loading work.sobel_pipeline
+# Loading work.sobel_core
+# Loading work.line_buffer_3x3
+# ** Warning: (vsim-3017) rtl/pixel_stream.v(43): [TFMPC] - Too few port connections. Expected 9, found 8.
+#
+#         Region: /tb_sobel_stream_top/dut/stream/u_position
+# ** Warning: (vsim-3722) rtl/pixel_stream.v(43): [TFMPC] - Missing connection for port 'sync_locked'.
+#
+# count =      307205
+# error count =           0
+# valid count =      304964
+# input count =      307200
+# ** Note: $finish    : simulation/tb_sobel_stream_top.v(194)
+#    Time: 3072070 ns  Iteration: 1  Instance: /tb_sobel_stream_top
+# Break in Module tb_sobel_stream_top at simulation/tb_sobel_stream_top.v line 194
+# Stopped at simulation/tb_sobel_stream_top.v line 194
+# TEST_END tb_sobel_stream_top
+# TEST_BEGIN tb_uart_rx
+# vsim -onfinish stop work.tb_uart_rx
+# Loading work.tb_uart_rx
+# Loading work.uart_rx
+# Time=4930000, rx_data=a5
+# Time=9930000, rx_data=00
+# Time=14930000, rx_data=ff
+# Time=19930000, rx_data=96
+# ** Note: $finish    : simulation/tb_uart_rx.v(54)
+#    Time: 20222 ns  Iteration: 0  Instance: /tb_uart_rx
+# Break in Module tb_uart_rx at simulation/tb_uart_rx.v line 54
+# Stopped at simulation/tb_uart_rx.v line 54
+# TEST_END tb_uart_rx
+# TEST_BEGIN tb_uart_tx
+# vsim -onfinish stop work.tb_uart_tx
+# Loading work.tb_uart_tx
+# Loading work.uart_tx
+# PASS: Byte 0 = a5
+# PASS: Byte 1 = 00
+# PASS: Byte 2 = ff
+# --------------------------------
+# received_count = 3
+# error_count    = 0
+# UART_TX TEST PASSED
+# ** Note: $finish    : simulation/tb_uart_tx.v(163)
+#    Time: 15260 ns  Iteration: 1  Instance: /tb_uart_tx
+# Break in Module tb_uart_tx at simulation/tb_uart_tx.v line 163
+# Stopped at simulation/tb_uart_tx.v line 163
+# TEST_END tb_uart_tx
+# TEST_BEGIN tb_uart_frame_parser
+# vsim -onfinish stop work.tb_uart_frame_parser
+# Loading work.tb_uart_frame_parser
+# Loading work.uart_frame_parser
+# ** Warning: (vsim-3017) simulation/tb_uart_frame_parser.v(39): [TFMPC] - Too few port connections. Expected 9, found 8.
+#
+#         Region: /tb_uart_frame_parser/dut
+# ** Warning: (vsim-3722) simulation/tb_uart_frame_parser.v(39): [TFMPC] - Missing connection for port 'frame_done'.
+#
+# --------------------------------
+# valid_count:          96
+# sof_count:             2
+# eol_count:            12
+# error_count:           0
+# --------------------------------
+# PASS: ALL TESTS PASSED
+# ** Note: $finish    : simulation/tb_uart_frame_parser.v(127)
+#    Time: 10440 ns  Iteration: 1  Instance: /tb_uart_frame_parser
+# Break in Module tb_uart_frame_parser at simulation/tb_uart_frame_parser.v line 127
+# Stopped at simulation/tb_uart_frame_parser.v line 127
+# TEST_END tb_uart_frame_parser
+# TEST_BEGIN tb_sobel_uart_bridge
+# vsim -onfinish stop work.tb_sobel_uart_bridge
+# Loading work.tb_sobel_uart_bridge
+# Loading work.sobel_uart_bridge
+# error count =           0
+# ** Note: $finish    : simulation/tb_sobel_uart_bridge.v(91)
+#    Time: 711 ns  Iteration: 0  Instance: /tb_sobel_uart_bridge
+# Break in Module tb_sobel_uart_bridge at simulation/tb_sobel_uart_bridge.v line 91
+# Stopped at simulation/tb_sobel_uart_bridge.v line 91
+# TEST_END tb_sobel_uart_bridge

@@ -1,3 +1,5 @@
+> 历史阶段归档：本文保留当时的配置与结果，不代表当前完整 UART 系统。当前说明见 [validation.md](validation.md) 和仓库 README。
+
 # FPGA 实时 Sobel 图像处理数据通路设计与验证
 
 ## 1. 项目目标

@@ -2,7 +2,7 @@
 
 module tb_uart_rx;
 
-localparam BIT_TIME = 8681;
+localparam BIT_TIME = 500;
 reg clk = 0;
 reg rst_n;
 reg uart_rxd;
