@@ -20,6 +20,8 @@ wire pixel_valid;
 wire SOF;
 wire EOL;
 wire frame_done;
+wire [15:0] img_width;
+wire [15:0] img_height;
 
 sobel_uart_bridge dut1(
     .clk(clk),
@@ -50,8 +52,8 @@ uart_rx dut3 (
 );
 
 uart_frame_parser #(
-    .W(640),
-    .H(480)
+    .MAX_W(640),
+    .MAX_H(480)
 ) dut4 (
     .clk(clk),
     .rst_n(rst_n),
@@ -61,12 +63,13 @@ uart_frame_parser #(
     .pixel_valid(pixel_valid),
     .SOF(SOF),
     .EOL(EOL),
-    .frame_done(frame_done)
+    .frame_done(frame_done),
+    .img_width(img_width),
+    .img_height(img_height)
 );
 
 sobel_stream_top #(
-    .W(640),
-    .H(480)
+    .MAX_W(640)
 ) dut5 (
     .clk(clk),
     .rst_n(rst_n),
@@ -78,7 +81,9 @@ sobel_stream_top #(
     .valid_out(valid_out),
     .x_out(),
     .y_out(),
-    .frame_error()
+    .frame_error(),
+    .img_width(img_width),
+    .img_height(img_height)
     );
 
 endmodule

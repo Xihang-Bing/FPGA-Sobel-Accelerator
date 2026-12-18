@@ -1,5 +1,5 @@
 module line_buffer_3x3#(
-    parameter W = 640,
+    parameter MAX_W = 640,
     parameter X_BITS = 10,
     parameter Y_BITS = 9
 )(
@@ -19,8 +19,8 @@ module line_buffer_3x3#(
 );
 
 
-reg [7:0] line_buffer_1 [0:W - 1];
-reg [7:0] line_buffer_2 [0:W - 1];
+reg [7:0] line_buffer_1 [0:MAX_W - 1];
+reg [7:0] line_buffer_2 [0:MAX_W - 1];
 
 always @(posedge clk or negedge rst_n) begin
     if (!rst_n)  begin

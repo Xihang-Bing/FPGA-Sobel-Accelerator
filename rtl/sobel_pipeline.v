@@ -1,6 +1,6 @@
 module sobel_pipeline#(
 
-    parameter W = 640,
+    parameter MAX_W = 640,
     parameter X_BITS = 10,
     parameter Y_BITS = 9   
 
@@ -47,7 +47,7 @@ sobel_core #(
 );
 
 line_buffer_3x3 #(
-    .W(W),
+    .MAX_W(MAX_W),
     .X_BITS(X_BITS),
     .Y_BITS(Y_BITS)
 ) buffer(

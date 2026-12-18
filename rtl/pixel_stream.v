@@ -1,7 +1,5 @@
-module pixel_stream#(
+module pixel_stream #(
 
-    parameter W = 640,
-    parameter H = 480,
     parameter X_BITS = 10,
     parameter Y_BITS = 9   
 
@@ -14,6 +12,8 @@ module pixel_stream#(
 
     input SOF,
     input EOL,
+    input [15:0] img_width,
+    input [15:0] img_height,
 
     output reg [7:0] pixel_out,
     output reg [X_BITS - 1:0] x_out,
@@ -27,11 +27,11 @@ wire [X_BITS - 1:0] x;
 wire [Y_BITS - 1:0] y;
 
 pixel_position #(
-    .W(W),
-    .H(H),
     .X_BITS(X_BITS),
     .Y_BITS(Y_BITS)
     ) u_position (
+    .img_width(img_width),
+    .img_height(img_height),
     .clk(clk),
     .rst_n(rst_n),
     .pixel_valid(pixel_valid),
@@ -53,7 +53,7 @@ always @(posedge clk or negedge rst_n) begin
                 (SOF ? !EOL :
                     !frame_error &&
                         (x != 0 || y != 0) &&
-                             (EOL == (x == W - 1) ) ) ) begin
+                             (EOL == (x == img_width - 1) ) ) ) begin
          pixel_out <= pixel_in;
          valid_out <= 1;
 

@@ -1,12 +1,13 @@
 module pixel_position#(
-    parameter W = 640,
-    parameter H = 480,
     parameter X_BITS = 10,
     parameter Y_BITS = 9
     
     )(
     input clk,
     input rst_n,
+
+    input [15:0] img_width,
+    input [15:0] img_height,
 
     input pixel_valid,
     
@@ -16,8 +17,7 @@ module pixel_position#(
 	input SOF,
 	input EOL,
 	output reg frame_error,
-    output reg sync_locked = 0
-
+    output reg sync_locked 
 
 );
 
@@ -48,13 +48,13 @@ always @(posedge clk or negedge rst_n) begin
             end		
 		  end
         else if (!frame_error) begin
-		     if (EOL != (x == W - 1)) begin
+		     if (EOL != (x == img_width - 1)) begin
                 frame_error <= 1;
              end
-             else if (x < W - 1) begin
+             else if (x < img_width - 1) begin
                 x <= x + 1'b1;
              end
-             else if(y < H - 1) begin
+             else if(y < img_height - 1) begin
                     y <= y + 1'b1;
                     x <= 0;
                    end

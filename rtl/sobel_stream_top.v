@@ -1,6 +1,5 @@
 module sobel_stream_top #(
-    parameter W = 640,
-    parameter H = 480,
+    parameter MAX_W = 640,
     parameter X_BITS = 10,
     parameter Y_BITS = 9
 )(
@@ -11,6 +10,9 @@ module sobel_stream_top #(
     input pixel_valid,
     input SOF,
     input EOL,
+
+    input [15:0] img_width,
+    input [15:0] img_height,
 
     output [7:0] sobel_out,
     output valid_out,
@@ -27,14 +29,13 @@ wire stream_valid;
 wire stream_frame_error;
 
 pixel_stream #(
-    .W(W),
-    .H(H),
     .X_BITS(X_BITS),
     .Y_BITS(Y_BITS)
 ) stream(
     .clk(clk),
     .rst_n(rst_n),
-
+    .img_width(img_width),
+    .img_height(img_height),
     .pixel_in(pixel_in),
     .pixel_valid(pixel_valid),
     .SOF(SOF),
@@ -48,7 +49,7 @@ pixel_stream #(
 );
 
 sobel_pipeline #(
-    .W(W),
+    .MAX_W(MAX_W),
     .X_BITS(X_BITS),
     .Y_BITS(Y_BITS)
 ) pipeline(
