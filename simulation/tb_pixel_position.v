@@ -32,13 +32,13 @@ module tb_pixel_position;
 always #5 clk = ~clk;
 
 pixel_position #(
-    .W(W),
-    .H(H),
     .X_BITS(X_BITS),
     .Y_BITS(Y_BITS)
 ) dut (
     .clk(clk),
     .rst_n(rst_n),
+    .img_width(W[15:0]),
+    .img_height(H[15:0]),
     .pixel_valid(pixel_valid),
     .x(x),
     .y(y),

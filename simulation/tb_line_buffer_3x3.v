@@ -41,7 +41,7 @@ endfunction
 always #5 clk = ~clk;
 
 line_buffer_3x3 #(
-    .W(W),
+    .MAX_W(W),
     .X_BITS(X_BITS),
     .Y_BITS(Y_BITS)
 ) uut(

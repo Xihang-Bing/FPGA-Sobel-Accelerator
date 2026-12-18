@@ -1,5 +1,15 @@
 # Validation evidence / 验证记录
 
+## 2026-12-18 dynamic-resolution regression
+
+ModelSim-Altera 10.1d completed `vsim -c -do simulation/run.do` with exit code 0 and all 11 testbenches passing, including a repeat from a fresh simulation library. The RTL is the board-tested dynamic snapshot (`ebd5bae`); the compatibility fix updates tests and the runner, not RTL.
+
+- UART parser: 14/14 cases, including invalid dimensions and timeout recovery. UART RX-to-parser: 54 received bytes, 48 pixels, one SOF, six EOLs and one frame-done pulse.
+- Pixel stream: 11/11 cases, including malformed EOL. Sobel stream top: 12/12 cases, 1,008,455 valid outputs in total. Line buffer and standalone Sobel pipeline each produced 304,964 valid results for a 640×480 input.
+- Pixel position, Sobel core, UART RX, UART TX and return bridge also passed. The existing unused `sync_locked` warning remains. The inactive legacy UART debug top is not part of the build or regression.
+
+The project author reported passing board checks for changes of size without reprogramming, stale-frame data and agreement with OpenCV. No new board or timing run was done during this regression refresh. A full-frame return-UART stress test was not part of this batch. Results below are historical and apply to their stated revisions.
+
 ## 2026-12-05 offline result check
 
 No board was connected or reprogrammed during this check. Four pre-existing FPGA output images were decoded and compared against newly recomputed OpenCV Sobel results from each corresponding input (grayscale resize to 640×480, L1 magnitude, saturation, valid interior). All four saved reference images also match the corresponding FPGA output.

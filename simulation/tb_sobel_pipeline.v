@@ -85,7 +85,7 @@ endfunction
 always #5 clk = ~clk;
 
 sobel_pipeline #(
-    .W(W),
+    .MAX_W(W),
     .X_BITS(X_BITS),
     .Y_BITS(Y_BITS)
 ) dut(
