@@ -39,3 +39,35 @@ __Previews/
 *.pem
 *.key
 simulation/build_*.log
+
+# Generated Vivado projects and simulation products
+/build/
+/sobel_proj/
+.Xil/
+xsim.dir/
+*.xpr
+*.cache/
+*.gen/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.sim/
+*.dcp
+*.bit
+*.ltx
+*.jou
+*.wdb
+*.wcfg
+vivado*.log
+xvlog*.log
+xelab*.log
+xsim*.log
+*.str
+*.cr.mti
+quartus*.log
+
+# Workstation configuration and local licenses
+.vscode/
+*.code-workspace
+*.lic
+*.licbak

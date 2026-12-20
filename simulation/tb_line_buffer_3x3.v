@@ -28,7 +28,12 @@ integer count = 0;
 integer valid_count = 0;
 integer x, y;
 
-integer pixel_count = 0;
+reg [X_BITS-1:0] sampled_x = 0;
+reg [Y_BITS-1:0] sampled_y = 0;
+reg sampled_valid = 0;
+reg [X_BITS-1:0] check_x;
+reg [Y_BITS-1:0] check_y;
+reg check_valid;
 
 function [7:0] pixel_value;
     input integer px;
@@ -95,6 +100,11 @@ initial begin
             send_pixel(pixel_value(x, y), x, y);
         end
     end
+    repeat (3) @(negedge clk);
+    if (valid_count != (W - 2) * (H - 2)) begin
+        error_count = error_count + 1;
+        $display("Window count mismatch");
+    end
     $display("count = %d",count);
     $display("error count = %d",error_count);
     $display("valid count = %d",valid_count);
@@ -119,11 +129,21 @@ always @(*) begin
 end
 
 always @(posedge clk) begin
+    check_x = sampled_x - 1'b1;
+    check_y = sampled_y - 1'b1;
+    check_valid = sampled_valid && sampled_x >= 2 && sampled_y >= 2;
+    sampled_x <= x_in;
+    sampled_y <= y_in;
+    sampled_valid <= rst_n && pixel_valid && !frame_error;
     #1;
+    if (rst_n && window_valid !== check_valid) begin
+        error_count = error_count + 1;
+        $display("Window valid mismatch");
+    end
     count <= count + 1;
     if (window_valid) begin
-        if (center_x !== x_in - 1 ||
-            center_y !== y_in - 1) begin
+        if (center_x !== check_x ||
+            center_y !== check_y) begin
             error_count = error_count + 1;
             $display("Coordinate Error");
         end

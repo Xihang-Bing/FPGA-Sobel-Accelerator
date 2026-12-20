@@ -27,9 +27,14 @@ reg [10:0] Gx_abs;
 reg [10:0] Gy_abs;
  
 reg signed [10:0] Gx,Gy;
+reg signed [10:0] Gx_d1,Gy_d1;
 reg [10:0] G;
 
 reg [7:0] sobel_comb;
+
+reg valid_d1;
+reg [X_BITS-1:0] x_d1;
+reg [Y_BITS-1:0] y_d1;
 
 always @(*) begin
     Gx_pos = {2'b00, p02} + {1'b0, p12, 1'b0} + {2'b00, p22};
@@ -39,19 +44,21 @@ always @(*) begin
     Gy_pos = {2'b00, p20} + {1'b0, p21, 1'b0} + {2'b00, p22};
     Gy_neg = {2'b00, p00} + {1'b0, p01, 1'b0} + {2'b00, p02};
     Gy = $signed({1'b0, Gy_pos}) - $signed({1'b0, Gy_neg});
+end
 
-    if (Gx[10] == 1'b1) begin
-        Gx_abs = -Gx;
+always @(*) begin
+    if (Gx_d1[10] == 1'b1) begin
+        Gx_abs = -Gx_d1;
     end
     else begin
-        Gx_abs = Gx;
+        Gx_abs = Gx_d1;
     end
 
-    if (Gy[10] == 1'b1) begin
-        Gy_abs = -Gy;
+    if (Gy_d1[10] == 1'b1) begin
+        Gy_abs = -Gy_d1;
     end
     else begin
-        Gy_abs = Gy;
+        Gy_abs = Gy_d1;
     end
 
     G = Gx_abs + Gy_abs;
@@ -62,7 +69,7 @@ always @(*) begin
         sobel_comb = G[7:0];
     end
 
-    end
+end
 
 always @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
@@ -70,14 +77,27 @@ always @(posedge clk or negedge rst_n) begin
         valid_out <= 0;
         x_out <= 0;
         y_out <= 0;
+        Gx_d1 <= 0;
+        Gy_d1 <= 0;
+        valid_d1 <= 0;
+        x_d1 <= 0;
+        y_d1 <= 0;
     end
     else begin
-        valid_out <= window_valid; 
-        if (window_valid) begin
+
+        Gx_d1 <= Gx;
+        Gy_d1 <= Gy;
+        valid_d1 <= window_valid; 
+        valid_out <= valid_d1;
+        x_d1 <= x_in;
+        y_d1 <= y_in;
+
+        if (valid_d1) begin
             sobel_out <= sobel_comb;
-            x_out <= x_in;
-            y_out <= y_in;
+            x_out <= x_d1;
+            y_out <= y_d1;
         end
+
     end 
 end
 endmodule

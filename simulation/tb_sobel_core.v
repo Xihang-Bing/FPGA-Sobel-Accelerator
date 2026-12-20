@@ -16,6 +16,24 @@ reg [X_BITS-1:0] expected_x;
 reg [Y_BITS-1:0] expected_y;
 reg [7:0] expected_sobel;
 reg expected_valid;
+reg [X_BITS-1:0] expected_x_d1 = 0;
+reg [Y_BITS-1:0] expected_y_d1 = 0;
+reg [7:0] expected_sobel_d1 = 0;
+reg expected_valid_d1 = 0;
+
+always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin
+        expected_x_d1 <= 0;
+        expected_y_d1 <= 0;
+        expected_sobel_d1 <= 0;
+        expected_valid_d1 <= 0;
+    end else begin
+        expected_x_d1 <= expected_x;
+        expected_y_d1 <= expected_y;
+        expected_sobel_d1 <= expected_sobel;
+        expected_valid_d1 <= expected_valid;
+    end
+end
 
 reg [7:0] p00, p01, p02;
 reg [7:0] p10, p11, p12;
@@ -52,6 +70,10 @@ sobel_core #(
 initial begin
     rst_n = 0;
     window_valid = 0;
+    expected_valid = 0;
+    expected_x = 0;
+    expected_y = 0;
+    expected_sobel = 0;
     x_in = 0;
     y_in = 0;
 
@@ -254,6 +276,10 @@ initial begin
     @(posedge clk);
     #2;
 
+    // Drain the pipeline and check the final invalid cycle.
+    @(posedge clk);
+    #2;
+
     if (!error_count) begin
         $display("no error");
     end
@@ -266,20 +292,29 @@ initial begin
     $finish;
 end
 
+reg [X_BITS-1:0] check_x;
+reg [Y_BITS-1:0] check_y;
+reg [7:0] check_sobel;
+reg check_valid;
 always @(posedge clk) begin
-    #1;
+    // Compare after NBA against the previous edge's captured expectations.
     if (rst_n) begin
+        check_x = expected_x_d1;
+        check_y = expected_y_d1;
+        check_sobel = expected_sobel_d1;
+        check_valid = expected_valid_d1;
+        #1;
         count <= count + 1;
-	    if (x_out !== expected_x ||
-					y_out !== expected_y ||
-					sobel_out !== expected_sobel || 
-                    valid_out !== expected_valid) begin
+	    if (x_out !== check_x ||
+					y_out !== check_y ||
+					sobel_out !== check_sobel ||
+                    valid_out !== check_valid) begin
 				error_count <= error_count + 1;
 				$display("ERROR!");
 				$display("Actual: (%d,%d), sobel_out=%d, valid_out=%b",
                     x_out, y_out, sobel_out, valid_out);
 				$display("Expected: (%d,%d), expected_sobel=%d, expected_valid=%b", 
-                    expected_x, expected_y, expected_sobel, expected_valid);
+                    check_x, check_y, check_sobel, check_valid);
 			end
     end
 end

@@ -18,9 +18,47 @@ module line_buffer_3x3#(
 
 );
 
-
 reg [7:0] line_buffer_1 [0:MAX_W - 1];
+reg [7:0] read_data_1;
 reg [7:0] line_buffer_2 [0:MAX_W - 1];
+reg [7:0] read_data_2;
+
+reg [7:0] pixel_d1;
+reg [X_BITS-1:0] x_d1;
+reg [Y_BITS-1:0] y_d1;
+reg valid_d1;
+
+always @(posedge clk) begin
+    if (pixel_valid && !frame_error) begin
+
+        read_data_1 <= line_buffer_1[x_in];
+        read_data_2 <= line_buffer_2[x_in];
+
+        if (y_in[0] == 1'b0) begin
+            line_buffer_1[x_in] <= pixel_in;
+        end
+
+        if (y_in[0] == 1'b1) begin
+            line_buffer_2[x_in] <= pixel_in;
+        end
+
+    end
+end
+
+always @(posedge clk or negedge rst_n) begin
+    if (!rst_n)  begin
+        pixel_d1 <= 0;
+        x_d1 <= 0;
+        y_d1 <= 0;
+        valid_d1 <= 0;
+    end
+    else begin
+        pixel_d1 <= pixel_in;
+        x_d1 <= x_in;
+        y_d1 <= y_in;
+        valid_d1 <= (pixel_valid && !frame_error);
+    end
+end
 
 always @(posedge clk or negedge rst_n) begin
     if (!rst_n)  begin
@@ -42,38 +80,41 @@ always @(posedge clk or negedge rst_n) begin
     end
     else begin
         window_valid <= 0;
-        if (pixel_valid && !frame_error) begin
-            line_buffer_2[x_in] <= line_buffer_1[x_in];
-            line_buffer_1[x_in] <= pixel_in;
-            if (!x_in) begin
+        if (valid_d1) begin
+
+            p02 <= y_d1[0] ? read_data_2 : read_data_1;
+            p12 <= y_d1[0] ? read_data_1 : read_data_2;
+            p22 <= pixel_d1;
+
+            if (!x_d1) begin
                 p00 <= 0;
                 p01 <= 0;
-                p02 <= line_buffer_2[x_in];
 
                 p10 <= 0;
                 p11 <= 0;
-                p12 <= line_buffer_1[x_in];
+
 
                 p20 <= 0;
                 p21 <= 0;
-                p22 <= pixel_in;
 
-                end
+            end
+
             else begin
                 p00 <= p01;
                 p01 <= p02;
-                p02 <= line_buffer_2[x_in];
+                
                 p10 <= p11;
                 p11 <= p12;
-                p12 <= line_buffer_1[x_in];
+                
                 p20 <= p21;
                 p21 <= p22;
-                p22 <= pixel_in;
+                
+                
             end
-            if (x_in >= 2 && y_in >= 2) begin
+            if (x_d1 >= 2 && y_d1 >= 2) begin
                 window_valid <= 1;
-                center_x <= x_in - 1;
-                center_y <= y_in - 1;
+                center_x <= x_d1 - 1;
+                center_y <= y_d1 - 1;
             end
             else begin
                 center_x <= 0;

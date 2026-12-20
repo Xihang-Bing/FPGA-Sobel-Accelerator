@@ -136,9 +136,11 @@ initial begin
 
     pixel_valid = 0;
 
-    #10;
+    // Drain the synchronous RAM read and the gradient/output stages.
+    repeat (5) @(negedge clk);
 
     if (valid_count != (W - 2) * (H - 2)) begin
+        error_count = error_count + 1;
         $display("valid count error!");
         $display("valid count = %d",valid_count);
     end
